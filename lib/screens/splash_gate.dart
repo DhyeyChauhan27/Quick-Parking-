@@ -46,9 +46,15 @@ class _SplashGateState extends State<SplashGate> {
           return const CustomerLoginScreen(afterPasswordReset: true);
         }
         if (!auth.isAuthenticated) {
-          return const WelcomeScreen();
+          return const CustomerLoginScreen();
         }
-        return auth.isAdmin ? const AdminShell() : const CustomerShell();
+        if (auth.isAdmin) {
+          return const AdminShell();
+        }
+        if (auth.isCustomer) {
+          return const CustomerShell();
+        }
+        return const CustomerLoginScreen();
       },
     );
   }

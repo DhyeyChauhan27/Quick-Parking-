@@ -214,6 +214,10 @@ class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
                         'Welcome back',
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Find a parking space and manage your bookings.',
+                      ),
                       const SizedBox(height: 18),
                       TextFormField(
                         controller: _email,
@@ -221,7 +225,10 @@ class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
                         enableSuggestions: false,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(labelText: 'Email'),
+                        decoration: const InputDecoration(
+                          labelText: 'Customer Email',
+                          prefixIcon: Icon(Icons.email_outlined),
+                        ),
                         validator: validateEmail,
                       ),
                       const SizedBox(height: 12),
@@ -234,16 +241,20 @@ class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
                         onFieldSubmitted: (_) =>
                             auth.loading ? null : _submit(),
                         decoration: const InputDecoration(
-                          labelText: 'Password',
+                          labelText: 'Customer Password',
+                          prefixIcon: Icon(Icons.lock_outline),
                         ),
                         validator: (value) => value != null && value.length >= 6
                             ? null
                             : 'Minimum 6 characters',
                       ),
                       const SizedBox(height: 18),
-                      ElevatedButton(
+                      FilledButton.icon(
                         onPressed: auth.loading ? null : _submit,
-                        child: Text(auth.loading ? 'Please wait...' : 'Login'),
+                        icon: const Icon(Icons.login_rounded),
+                        label: Text(
+                          auth.loading ? 'Please wait...' : 'Customer Login',
+                        ),
                       ),
                       const SizedBox(height: 12),
                       OutlinedButton(
@@ -267,6 +278,19 @@ class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
                           );
                         },
                         child: const Text('Forgot Password?'),
+                      ),
+                      const Divider(height: 28),
+                      TextButton.icon(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const AdminLoginScreen(),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.admin_panel_settings_outlined),
+                        label: const Text('Admin Login'),
                       ),
                     ],
                   ),

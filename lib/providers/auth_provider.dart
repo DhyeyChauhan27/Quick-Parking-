@@ -20,8 +20,9 @@ class AuthProvider extends ChangeNotifier {
   bool get showCustomerLoginAfterRecovery => _showCustomerLoginAfterRecovery;
   AppUser? get profile => _profile;
   String? get error => _error;
-  bool get isAuthenticated => _profile != null;
+  bool get isAuthenticated => _profile != null && (isAdmin || isCustomer);
   bool get isAdmin => _profile?.isAdmin ?? false;
+  bool get isCustomer => _profile?.isCustomer ?? false;
 
   void bind(ParkingRepository repository) {
     if (identical(_repository, repository)) {
@@ -103,6 +104,11 @@ class AuthProvider extends ChangeNotifier {
     try {
       await _repository!.signInCustomer(email: email, password: password);
       await _refreshProfile();
+      if (!_isCustomerProfile) {
+        await _rejectRole(
+          'This account has admin access. Please use Admin Login.',
+        );
+      }
     } catch (error) {
       _error = error.toString();
       _loading = false;
@@ -120,6 +126,11 @@ class AuthProvider extends ChangeNotifier {
     try {
       await _repository!.signInAdmin(email: email, password: password);
       await _refreshProfile();
+      if (!_isAdminProfile) {
+        await _rejectRole(
+          'This account has customer access. Please use Customer Login.',
+        );
+      }
     } catch (error) {
       _error = error.toString();
       _loading = false;
@@ -176,6 +187,18 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> signOut() async {
     await _repository!.signOut();
+  }
+
+  bool get _isAdminProfile => _profile?.isAdmin ?? false;
+  bool get _isCustomerProfile => _profile?.isCustomer ?? false;
+
+  Future<void> _rejectRole(String message) async {
+    await _repository!.signOut();
+    _profile = null;
+    _error = message;
+    _loading = false;
+    notifyListeners();
+    throw StateError(message);
   }
 
   @override

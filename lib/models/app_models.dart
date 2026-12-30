@@ -27,7 +27,9 @@ class AppUser {
   final String profileImageUrl;
   final DateTime? createdAt;
 
-  bool get isAdmin => role == 'admin';
+  bool get isAdmin => role.trim().toLowerCase() == 'admin';
+
+  bool get isCustomer => role.trim().toLowerCase() == 'customer';
 
   factory AppUser.fromMap(String id, Map<String, dynamic> map) {
     return AppUser(
